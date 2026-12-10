@@ -1,4 +1,3 @@
-"""Create summary statistics and overview plots from the processed dataset."""
 import sys
 from pathlib import Path
 
