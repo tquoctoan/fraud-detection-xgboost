@@ -18,7 +18,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from src import config
 from src.data import load_processed
-from src.evaluate import plot_pr_curve, run_cv, save_metrics
+from src.evaluate import plot_pr_curves, run_cv, save_metrics
 
 logger = logging.getLogger(__name__)
 
@@ -75,21 +75,17 @@ def main() -> None:
     )
 
     rows = []
+    oofs = {}
     for name, pipeline in build_lr_pipelines().items():
         summary, oof = run_cv(pipeline, X_train, y_train)
         summary_row = {"model": name, **summary}
         rows.append(summary_row)
+        oofs[name] = oof
 
         predictions_path = config.PREDICTIONS_DIR / f"{name}_oof.csv"
         pd.DataFrame(
             {"y_true": y_train.to_numpy(), "y_proba": oof}
         ).to_csv(predictions_path, index=False)
-        figure_path = plot_pr_curve(
-            y_train,
-            oof,
-            config.FIGURES_DIR / f"04.1_{name}_pr_curve.png",
-            label=name,
-        )
 
         pipeline.fit(X_train, y_train)
         model_path = config.MODELS_DIR / f"{name}.joblib"
@@ -102,13 +98,18 @@ def main() -> None:
             model_path,
         )
         print(f"Đã lưu OOF: {predictions_path}")
-        print(f"Đã lưu biểu đồ: {figure_path}")
+
+    figure_path = plot_pr_curves(
+        {name: (y_train, oof) for name, oof in oofs.items()},
+        config.FIGURES_DIR / "04.1_lr_pr_curves.png",
+    )
 
     results = pd.DataFrame(rows)
     metrics_path = save_metrics(results, "lr_cv_summary")
     print("\nKết quả LogisticRegression (Stratified CV trên tập train):")
     print(results.to_string(index=False, float_format=lambda value: f"{value:.4f}"))
     print(f"Đã lưu bảng chỉ số: {metrics_path}")
+    print(f"Đã lưu biểu đồ: {figure_path}")
 
 
 if __name__ == "__main__":

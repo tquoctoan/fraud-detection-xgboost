@@ -40,7 +40,7 @@ def fetch_raw():
     return config.RAW_CSV
 
 
-def load_raw() 
+def load_raw(): 
     fetch_raw()
     return pd.read_csv(config.RAW_CSV)
 
