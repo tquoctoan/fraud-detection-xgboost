@@ -26,6 +26,7 @@ STEPS = [
     "02_eda_overview.py",
     "03_eda_features.py",
     "04_baseline_xgb.py",
+    "04.1_run_lr.py",
     "05_imbalance_compare.py",
     "06_tune_xgb.py",
     "07_evaluate.py",

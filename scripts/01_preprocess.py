@@ -19,7 +19,24 @@ def main() -> None:
     config.ensure_dirs()
 
     raw = load_raw()
+    if "Time" not in raw.columns:
+        raise ValueError("Dữ liệu gốc thiếu cột 'Time'; từ chối xóa trùng khi thiếu cột.")
+    if raw.shape != (config.EXPECTED_N_RAW, 31):
+        raise ValueError(
+            f"Kỳ vọng dữ liệu gốc có {config.EXPECTED_N_RAW} dòng và 31 cột, thực tế {raw.shape}."
+        )
+
     cleaned = clean(raw)
+    if len(cleaned) != config.EXPECTED_N_CLEAN:
+        raise ValueError(
+            f"Kỳ vọng {config.EXPECTED_N_CLEAN} dòng sau khi xóa trùng, thực tế {len(cleaned)}."
+        )
+    if int(cleaned[config.TARGET_COL].sum()) != config.EXPECTED_FRAUD_CLEAN:
+        raise ValueError(
+            f"Kỳ vọng {config.EXPECTED_FRAUD_CLEAN} ca gian lận sau khi xóa trùng, thực tế "
+            f"{int(cleaned[config.TARGET_COL].sum())}."
+        )
+
     X_train, X_test, y_train, y_test = split_data(cleaned)
     save_processed(X_train, X_test, y_train, y_test)
 
