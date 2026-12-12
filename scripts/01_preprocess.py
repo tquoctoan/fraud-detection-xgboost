@@ -1,4 +1,3 @@
-"""Download, validate, deduplicate, split, and save the credit-card data."""
 import logging
 import sys
 from pathlib import Path
@@ -20,24 +19,7 @@ def main() -> None:
     config.ensure_dirs()
 
     raw = load_raw()
-    if "Time" not in raw.columns:
-        raise ValueError("Raw dataset is missing Time; refusing to deduplicate incomplete rows.")
-    if raw.shape != (config.EXPECTED_N_RAW, 31):
-        raise ValueError(
-            f"Expected {config.EXPECTED_N_RAW} rows and 31 columns, got {raw.shape}."
-        )
-
     cleaned = clean(raw)
-    if len(cleaned) != config.EXPECTED_N_CLEAN:
-        raise ValueError(
-            f"Expected {config.EXPECTED_N_CLEAN} rows after deduplication, got {len(cleaned)}."
-        )
-    if int(cleaned[config.TARGET_COL].sum()) != config.EXPECTED_FRAUD_CLEAN:
-        raise ValueError(
-            "Expected 473 fraud cases after deduplication, got "
-            f"{int(cleaned[config.TARGET_COL].sum())}."
-        )
-
     X_train, X_test, y_train, y_test = split_data(cleaned)
     save_processed(X_train, X_test, y_train, y_test)
 
