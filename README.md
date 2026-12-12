@@ -44,6 +44,7 @@ python scripts/run_all.py
 | **02** | `python scripts/02_eda_overview.py` | Phân tích tổng quan (phân bố nhãn, Amount, Time), xuất ảnh vào `figures/` |
 | **03** | `python scripts/03_eda_features.py` | Phân tích chi tiết các biến ẩn danh V1–V28 và ma trận tương quan |
 | **04** | `python scripts/04_baseline_xgb.py` | Huấn luyện mô hình XGBoost cơ sở (chưa xử lý mất cân bằng) |
+| **04.1** | `python scripts/04.1_run_lr.py` | (Tùy chọn) So sánh LogisticRegression với baseline, class weight, SMOTE và undersampling; lưu kết quả CV và mô hình |
 | **05** | `python scripts/05_imbalance_compare.py` | So sánh 4 phương pháp cân bằng: `none`, `weight`, `smote`, `under` |
 | **06** | `python scripts/06_tune_xgb.py` | Tinh chỉnh siêu tham số XGBoost bằng Optuna (tìm kiếm theo PR-AUC) |
 | **07** | `python scripts/07_evaluate.py` | Huấn luyện mô hình tốt nhất, chọn ngưỡng tối ưu và đánh giá tập Test |

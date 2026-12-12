@@ -14,8 +14,7 @@ logger = logging.getLogger(__name__)
 EXPECTED_COLUMNS = config.FEATURE_COLS + [config.TARGET_COL]
 
 
-def fetch_raw() -> Path:
-    """Keep an existing raw CSV or download OpenML 1597 with the Time column."""
+def fetch_raw():
     config.ensure_dirs()
     if config.RAW_CSV.exists():
         logger.info("Sử dụng tệp dữ liệu gốc có sẵn: %s", config.RAW_CSV)
@@ -41,8 +40,7 @@ def fetch_raw() -> Path:
     return config.RAW_CSV
 
 
-def load_raw() -> pd.DataFrame:
-    """Read the raw CSV, downloading the OpenML source when it is absent."""
+def load_raw(): 
     fetch_raw()
     return pd.read_csv(config.RAW_CSV)
 
@@ -50,19 +48,19 @@ def load_raw() -> pd.DataFrame:
 def _validate_columns(df: pd.DataFrame) -> None:
     if "Time" not in df.columns:
         raise ValueError(
-            "Missing required 'Time' column; duplicate removal must use all 31 columns."
+            "Thiếu Time"
         )
     missing_columns = [column for column in EXPECTED_COLUMNS if column not in df.columns]
     extra_columns = [column for column in df.columns if column not in EXPECTED_COLUMNS]
     if missing_columns or extra_columns or len(df.columns) != len(EXPECTED_COLUMNS):
         raise ValueError(
-            "Expected exactly the 31 credit-card columns "
+            "Có cột khác ngoài 31 cột trong mô tả"
             f"(missing={missing_columns}, unexpected={extra_columns})."
         )
 
 
 def clean(df: pd.DataFrame) -> pd.DataFrame:
-    """Validate all 31 columns, check missing values, cast Class, and deduplicate."""
+    
     _validate_columns(df)
     cleaned = df.loc[:, EXPECTED_COLUMNS].copy()
     missing = cleaned.isna().sum()
@@ -102,7 +100,7 @@ def load_and_clean() -> pd.DataFrame:
 def split_data(
     df: pd.DataFrame,
 ) -> tuple[pd.DataFrame, pd.DataFrame, pd.Series, pd.Series]:
-    """Create a reproducible 80/20 split while preserving the Class ratio."""
+
     _validate_columns(df)
     X = df[config.FEATURE_COLS]
     y = df[config.TARGET_COL].astype("int64")
